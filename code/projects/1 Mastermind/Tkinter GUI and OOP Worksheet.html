@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tkinter GUI and OOP worksheet: Project 1 Mastermind</title>
+<style>
+  :root {
+    --ink: #1f2933; --muted: #52606d; --line: #d9e2ec; --bg: #ffffff;
+    --soft: #f5f7fa; --accent: #2457a6; --accent-soft: #e8f0fb;
+    --code-bg: #1e2430; --code-ink: #e6edf3; --inline-bg: #eef1f5;
+    --peg-r: #e53935; --peg-o: #fb8c00; --peg-y: #fdd835; --peg-g: #43a047; --peg-b: #1e88e5; --peg-p: #8e24aa;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--soft); color: var(--ink);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+  .page { max-width: 920px; margin: 0 auto; padding: 0 20px 64px; }
+  header.top {
+    background: #263238; color: #fff; padding: 36px 0 28px; margin-bottom: 28px;
+  }
+  header.top .page { padding-bottom: 0; }
+  header.top h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; letter-spacing: -0.01em; }
+  header.top p { margin: 0; color: #b0bec5; }
+  .pegs { display: flex; gap: 8px; margin: 0 0 16px; }
+  .pegs span { width: 18px; height: 18px; border-radius: 50%; display: inline-block; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+  main section {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 28px 20px; margin: 0 0 22px;
+  }
+  h2 { font-size: 23px; margin: 18px 0 10px; color: #102a43; scroll-margin-top: 16px; }
+  p { margin: 10px 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration-thickness: 2px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, "Courier New", monospace; font-size: 0.9em;
+    background: var(--inline-bg); padding: 1px 5px; border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-ink); padding: 14px 16px; border-radius: 8px;
+    overflow-x: auto; line-height: 1.45; margin: 14px 0;
+  }
+  pre code { background: none; padding: 0; font-size: 14px; color: inherit; white-space: pre; }
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); font-weight: 600; color: #243b53; border-bottom: 2px solid var(--line); }
+  td code { white-space: nowrap; }
+  .oop {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0;
+  }
+  .note { background: #fff8e1; border-left: 4px solid #f9a825; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .tasks-title { font-weight: 700; margin: 18px 0 4px; }
+  ol.tasks, ul.challenges { margin: 6px 0 10px; padding-left: 26px; }
+  ol.tasks li, ul.challenges li { margin: 6px 0; }
+  ul.challenges { list-style: none; padding-left: 4px; }
+  ul.challenges li { padding-left: 30px; position: relative; }
+  ul.challenges li::before {
+    content: ""; position: absolute; left: 4px; top: 4px; width: 15px; height: 15px;
+    border: 2px solid var(--muted); border-radius: 3px;
+  }
+  nav.toc { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 28px; margin: 0 0 22px; }
+  nav.toc h2 { font-size: 18px; margin: 4px 0 8px; }
+  nav.toc ol { columns: 2; column-gap: 32px; margin: 0; padding-left: 0; list-style: none; }
+  nav.toc li { margin: 0 0 6px; break-inside: avoid; }
+  .getcode { border: 2px solid var(--accent); }
+  .button {
+    display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+    padding: 8px 14px; border-radius: 6px; font-weight: 600; margin: 4px 8px 4px 0;
+  }
+  .button:hover { background: #1b4482; }
+  footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 30px; }
+  @media (max-width: 640px) {
+    main section, nav.toc { padding: 6px 16px 16px; }
+    nav.toc ol { columns: 1; }
+    header.top h1 { font-size: 24px; }
+  }
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    header.top { background: #fff; color: #000; padding: 0 0 8px; border-bottom: 2px solid #000; }
+    header.top p { color: #333; }
+    main section, nav.toc { border: none; padding: 0; margin: 0 0 14px; }
+    section { break-inside: auto; }
+    h2 { break-after: avoid; }
+    pre { background: #f4f4f4; color: #000; border: 1px solid #ccc; }
+    pre, table, .oop { break-inside: avoid; }
+    a { color: #000; }
+    .button { background: none; color: #000; border: 1px solid #000; }
+    nav.toc { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="page">
+    <div class="pegs" aria-hidden="true">
+      <span style="background:var(--peg-r)"></span><span style="background:var(--peg-o)"></span><span style="background:var(--peg-y)"></span><span style="background:var(--peg-g)"></span><span style="background:var(--peg-b)"></span><span style="background:var(--peg-p)"></span>
+    </div>
+    <h1>Tkinter GUI and OOP worksheet</h1>
+    <p>Project 1: Mastermind &middot; Computer Science</p>
+  </div>
+</header>
+
+<div class="page">
+
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#how-to-use">How to use this worksheet</a></li>
+    <li><a href="#get-the-code">Get the code</a></li>
+    <li><a href="#s1">1. Windows and widgets</a></li>
+    <li><a href="#s2">2. Dialogues</a></li>
+    <li><a href="#s3">3. Geometry managers</a></li>
+    <li><a href="#s4">4. Frames: layout and positioning</a></li>
+    <li><a href="#s5">5. Anchors</a></li>
+    <li><a href="#s6">6. Events, event handlers and binding</a></li>
+    <li><a href="#s7">7. Buttons</a></li>
+    <li><a href="#s8">8. Text</a></li>
+    <li><a href="#s9">9. Colour</a></li>
+    <li><a href="#s10">10. Images</a></li>
+    <li><a href="#s11">11. Animation</a></li>
+    <li><a href="#s12">12. Bringing it together: Mastermind GUI challenge</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ===================================================================== -->
+<section id="how-to-use">
+<h2>How to use this worksheet</h2>
+<p>By the end of this worksheet you will be able to build a Mastermind board in tkinter, written as classes. Each section has one example program to run, a short explanation, and tasks that build up to the final challenge.</p>
+<p>Every example is a single self-contained file in <code>code/projects/1 Mastermind/tkinter_examples/</code>. They need only Python 3 and tkinter, which comes with Python: no installs, no image files. Open one in IDLE and press F5, or run it from a terminal with <code>py 01_windows_and_widgets.py</code> (Windows) or <code>python3 01_windows_and_widgets.py</code> (Mac or Linux). Then read the code with the explanation beside it.</p>
+<p><strong>The OOP pattern used throughout.</strong> Every example puts the whole program inside a class that inherits from <code>tk.Tk</code> (the main window) or <code>tk.Frame</code> (a reusable panel). The window's widgets are stored as attributes (<code>self.label</code>), and event handlers are methods (<code>self.on_click</code>). Mastermind needs the same structure: a <code>Game</code> class for the rules, and GUI classes that display it.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Topic</th><th>GUI idea</th><th>OOP idea</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/01_windows_and_widgets.py"><code>01_windows_and_widgets.py</code></a></td><td>Windows and widgets</td><td><code>Tk</code>, <code>Label</code>, <code>Entry</code>, <code>mainloop()</code></td><td>A class that inherits from <code>tk.Tk</code></td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/02_dialogues.py"><code>02_dialogues.py</code></a></td><td>Dialogues</td><td><code>messagebox</code>, <code>simpledialog</code>, <code>filedialog</code>, <code>Toplevel</code></td><td>A custom dialogue as a subclass</td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/03_geometry_managers.py"><code>03_geometry_managers.py</code></a></td><td>Geometry managers</td><td><code>pack</code>, <code>grid</code>, <code>place</code></td><td>One method per layout</td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/04_frames_layout.py"><code>04_frames_layout.py</code></a></td><td>Frames</td><td>Nested <code>Frame</code>s, <code>padx</code>/<code>pady</code>, <code>sticky</code>, weights</td><td>Composition: a window made of panel objects</td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/05_anchors.py"><code>05_anchors.py</code></a></td><td>Anchors</td><td><code>anchor</code>, <code>sticky</code>, compass points</td><td>Building widgets in a loop</td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/06_events_and_binding.py"><code>06_events_and_binding.py</code></a></td><td>Events and binding</td><td><code>bind</code>, event objects, keys and mouse</td><td>Handler methods; <code>lambda</code> closures</td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/07_buttons.py"><code>07_buttons.py</code></a></td><td>Buttons</td><td><code>Button</code>, <code>Checkbutton</code>, <code>Radiobutton</code>, <code>state</code></td><td>A <code>PegButton</code> subclass with its own state</td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/08_text.py"><code>08_text.py</code></a></td><td>Text</td><td><code>Label</code>, <code>Entry</code>, <code>Text</code>, <code>StringVar</code>, fonts</td><td>Validation in a method</td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/09_colour.py"><code>09_colour.py</code></a></td><td>Colour</td><td>Named and hex colours, <code>colorchooser</code></td><td>A <code>Palette</code> class shared by widgets</td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/10_images.py"><code>10_images.py</code></a></td><td>Images</td><td><code>PhotoImage</code>, drawing pixels, <code>zoom</code></td><td>A factory method that makes and caches images</td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/11_animation.py"><code>11_animation.py</code></a></td><td>Animation</td><td><code>Canvas</code>, <code>after()</code>, moving items</td><td>A <code>Sprite</code> class with <code>update()</code></td></tr>
+<tr><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/12_mastermind_gui.py"><code>12_mastermind_gui.py</code></a></td><td>Bringing it together</td><td>All of the above</td><td><code>Game</code> logic kept apart from the <code>MastermindApp</code> GUI</td></tr>
+</tbody></table></div>
+<p>If <code>import tkinter</code> fails with <code>No module named '_tkinter'</code>, your Python was built without Tk. Use the python.org installer, or on macOS with Homebrew run <code>brew install python-tk</code>.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="get-the-code" class="getcode">
+<h2>Get the code</h2>
+<p>All 12 example files are on GitHub: <a href="https://github.com/iboy/cs/tree/main/code/projects/1%20Mastermind/tkinter_examples">github.com/iboy/cs/tree/main/code/projects/1 Mastermind/tkinter_examples</a></p>
+<p>
+  <a class="button" href="https://github.com/iboy/cs/tree/main/code/projects/1%20Mastermind/tkinter_examples">Open the folder on GitHub</a>
+  <a class="button" href="https://github.com/iboy/cs/archive/refs/heads/main.zip">Download everything (ZIP)</a>
+</p>
+<p>To get one file, open its link below and click the <strong>Download raw file</strong> button (the down-arrow icon above the code). Save it in a folder for this project and open it in IDLE or your editor. To get everything at once, <a href="https://github.com/iboy/cs/archive/refs/heads/main.zip">download the whole repository as a ZIP</a> and open <code>code/projects/1 Mastermind/tkinter_examples</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Section</th><th>File</th></tr></thead>
+<tbody>
+<tr><td>1. Windows and widgets</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/01_windows_and_widgets.py">01_windows_and_widgets.py</a></td></tr>
+<tr><td>2. Dialogues</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/02_dialogues.py">02_dialogues.py</a></td></tr>
+<tr><td>3. Geometry managers</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/03_geometry_managers.py">03_geometry_managers.py</a></td></tr>
+<tr><td>4. Frames</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/04_frames_layout.py">04_frames_layout.py</a></td></tr>
+<tr><td>5. Anchors</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/05_anchors.py">05_anchors.py</a></td></tr>
+<tr><td>6. Events and binding</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/06_events_and_binding.py">06_events_and_binding.py</a></td></tr>
+<tr><td>7. Buttons</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/07_buttons.py">07_buttons.py</a></td></tr>
+<tr><td>8. Text</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/08_text.py">08_text.py</a></td></tr>
+<tr><td>9. Colour</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/09_colour.py">09_colour.py</a></td></tr>
+<tr><td>10. Images</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/10_images.py">10_images.py</a></td></tr>
+<tr><td>11. Animation</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/11_animation.py">11_animation.py</a></td></tr>
+<tr><td>12. Mastermind challenge</td><td><a href="https://github.com/iboy/cs/blob/main/code/projects/1%20Mastermind/tkinter_examples/12_mastermind_gui.py">12_mastermind_gui.py</a></td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s1">
+<h2>1. Windows and widgets</h2>
+<p>A tkinter program is one root window (<code>tk.Tk</code>), plus widgets placed inside it, plus <code>mainloop()</code>, which waits for the user. Example: <code>01_windows_and_widgets.py</code>.</p>
+<p>Each widget is made in two steps. First create it and give it a parent: <code>tk.Label(self, text="Hi")</code>. Then place it: <code>.pack()</code>. Skip the second step and it never appears.</p>
+<pre><code>class HelloApp(tk.Tk):          # HelloApp IS a window
+    def __init__(self):
+        super().__init__()      # build the Tk part first
+        self.title("Mastermind")
+        self.name_entry = tk.Entry(self)
+        self.name_entry.pack()</code></pre>
+<p class="oop"><strong>OOP focus: inheritance.</strong> <code>HelloApp</code> inherits every method of <code>tk.Tk</code> (<code>title</code>, <code>geometry</code>, <code>mainloop</code>) and adds its own. <code>super().__init__()</code> must run first, or the window does not exist yet.</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>Run the example. Change the window title and size.</li>
+<li>Add a second <code>Label</code> under the greeting that shows how many letters are in the name.</li>
+<li>The name is read with <code>self.name_entry.get()</code>. Explain why the entry is stored as <code>self.name_entry</code> rather than a local variable <code>name_entry</code>.</li>
+<li>Draw a class diagram for <code>HelloApp</code>: its parent class, its attributes and its methods.</li>
+<li><strong>Stretch:</strong> make the button disabled until something is typed (hint: section 6, binding <code>&lt;KeyRelease&gt;</code>).</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s2">
+<h2>2. Dialogues</h2>
+<p>Dialogues are pop-up windows that ask or tell the user something. Most are modal: your code stops on that line until the user answers. Example: <code>02_dialogues.py</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Returns</th><th>Mastermind use</th></tr></thead>
+<tbody>
+<tr><td><code>messagebox.showinfo(title, msg)</code></td><td><code>"ok"</code></td><td>"You cracked the code!"</td></tr>
+<tr><td><code>messagebox.askyesno(title, msg)</code></td><td><code>True</code> / <code>False</code></td><td>"Play again?"</td></tr>
+<tr><td><code>simpledialog.askstring(title, prompt)</code></td><td>text, or <code>None</code> if cancelled</td><td>Player name for the leaderboard</td></tr>
+<tr><td><code>simpledialog.askinteger(..., minvalue, maxvalue)</code></td><td>whole number, or <code>None</code></td><td>Code length or difficulty</td></tr>
+<tr><td><code>filedialog.askopenfilename(filetypes=...)</code></td><td>file path, or <code>""</code></td><td>Load a saved game or leaderboard</td></tr>
+<tr><td><code>tk.Toplevel</code> subclass</td><td>whatever you design</td><td>A rules screen or settings window</td></tr>
+</tbody></table></div>
+<p class="oop"><strong>OOP focus: a custom dialogue is a subclass.</strong> <code>RulesDialog(tk.Toplevel)</code> builds its own widgets in <code>__init__</code>. It calls <code>grab_set()</code> to block the main window and <code>wait_window()</code> to pause until it closes. To show it, the main window just calls <code>RulesDialog(self)</code>.</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>Run each button. Write down what each function returns when you press OK, and when you press Cancel.</li>
+<li>Why must your code check for <code>None</code> after <code>askstring</code>? What would go wrong in a leaderboard if it didn't?</li>
+<li>Add a "Quit" button that asks <code>askyesno</code> and only closes the window (<code>self.destroy()</code>) if the answer is <code>True</code>.</li>
+<li><strong>Stretch:</strong> write <code>SettingsDialog(tk.Toplevel)</code> with radio buttons for Easy (4 pegs), Medium (5) and Hard (6). Store the result as <code>self.result</code> and read it after the dialogue closes.</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s3">
+<h2>3. Geometry managers</h2>
+<p>A geometry manager decides where a widget goes. Use <code>grid</code> for the Mastermind board, because the board is rows of guesses by columns of pegs. Example: <code>03_geometry_managers.py</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Manager</th><th>How it places widgets</th><th>Key options</th><th>Best for</th></tr></thead>
+<tbody>
+<tr><td><code>pack</code></td><td>Stacks them against a side</td><td><code>side</code>, <code>fill</code>, <code>expand</code>, <code>padx</code>, <code>pady</code></td><td>Simple columns or toolbars</td></tr>
+<tr><td><code>grid</code></td><td>Rows and columns</td><td><code>row</code>, <code>column</code>, <code>columnspan</code>, <code>sticky</code>, <code>padx</code></td><td>Boards, forms, anything tabular</td></tr>
+<tr><td><code>place</code></td><td>Exact or relative position</td><td><code>x</code>, <code>y</code>, <code>relx</code>, <code>rely</code>, <code>anchor</code></td><td>Overlays, splash screens</td></tr>
+</tbody></table></div>
+<p class="note"><strong>The one rule:</strong> never use <code>pack</code> and <code>grid</code> on widgets with the same parent. Tkinter will freeze while the two managers fight. Put each layout in its own <code>Frame</code> instead, as the example does.</p>
+<p class="oop"><strong>OOP focus: one method per job.</strong> <code>build_pack_demo</code>, <code>build_grid_demo</code> and <code>build_place_demo</code> each build and return a frame. <code>__init__</code> reads like a contents page.</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>Change the <code>side</code> values in the pack demo and predict, then check, what moves.</li>
+<li>Extend the grid demo to 10 guess rows of 4 pegs.</li>
+<li>Add a column of small feedback pegs to the right of each row (hint: a nested 2&times;2 <code>Frame</code> in each row's last column).</li>
+<li>Use <code>place</code> with <code>relx=0.5, rely=0.5, anchor="center"</code> to centre a "PAUSED" label over the board.</li>
+<li>Explain why <code>grid</code> suits a game board better than <code>pack</code>.</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s4">
+<h2>4. Frames: layout and positioning</h2>
+<p>Real layouts are frames inside frames. Split the window into regions, then lay out each region on its own. Example: <code>04_frames_layout.py</code> (resize the window while it runs).</p>
+<pre><code>FramesApp (tk.Tk), laid out with grid
++-----------------------------------+
+| Header        row 0, columnspan=2 |
++-----------------------+-----------+
+| Board                 | SidePanel |
+| row 1, col 0          | row 1,    |
+| sticky="nsew"         | col 1     |
+| weight=1: grows       | fixed     |
++-----------------------+-----------+</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Where it goes</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>padx</code>, <code>pady</code></td><td><code>grid()</code> / <code>pack()</code></td><td>Space outside the widget</td></tr>
+<tr><td><code>ipadx</code>, <code>ipady</code></td><td><code>grid()</code> / <code>pack()</code></td><td>Space inside the widget (makes it bigger)</td></tr>
+<tr><td><code>sticky="nsew"</code></td><td><code>grid()</code></td><td>Stretch to fill the whole cell</td></tr>
+<tr><td><code>rowconfigure(r, weight=1)</code></td><td>the parent</td><td>Row <code>r</code> takes extra height on resize</td></tr>
+<tr><td><code>columnconfigure(c, weight=1)</code></td><td>the parent</td><td>Column <code>c</code> takes extra width on resize</td></tr>
+</tbody></table></div>
+<p class="oop"><strong>OOP focus: composition.</strong> <code>FramesApp</code> <em>has a</em> <code>Header</code>, a <code>Board</code> and a <code>SidePanel</code>. Each is its own <code>tk.Frame</code> subclass that builds its own contents. That is composition ("has a"). Each panel also inherits from <code>Frame</code> ("is a"), so this example uses both relationships.</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>Resize the window. Which panel grows, and which line of code decides that?</li>
+<li>Remove <code>sticky="nsew"</code> from the board's <code>grid</code> call. What changes?</li>
+<li>Add a <code>Footer</code> class with a status message, placed in row 2 across both columns.</li>
+<li>Give <code>Board</code> a parameter <code>rows</code> so <code>Board(self, rows=12)</code> makes a longer board.</li>
+<li>Draw a diagram showing which objects contain which. Mark each link "is a" or "has a".</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s5">
+<h2>5. Anchors</h2>
+<p>Anchors use compass points: <code>n</code>, <code>ne</code>, <code>e</code>, <code>se</code>, <code>s</code>, <code>sw</code>, <code>w</code>, <code>nw</code> and <code>center</code>. The same word means different things depending on where you write it. Example: <code>05_anchors.py</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>You write</th><th>It moves</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>tk.Label(..., anchor="w")</code></td><td>The text inside the widget</td><td>Left-align a score label</td></tr>
+<tr><td><code>.pack(anchor="w")</code></td><td>The whole widget in the space pack gives it</td><td>Line labels up down the left edge</td></tr>
+<tr><td><code>.place(relx=1, rely=1, anchor="se")</code></td><td>Which corner of the widget sits on the point</td><td>Pin a button to the bottom right</td></tr>
+<tr><td><code>.grid(sticky="ew")</code></td><td>Which cell edges the widget sticks to (two opposite edges stretch it)</td><td>A full-width Check button</td></tr>
+</tbody></table></div>
+<p class="oop"><strong>OOP focus: data drives the layout.</strong> The nine boxes come from a nested list, <code>COMPASS</code>, and a loop. The helper method <code>make_box</code> makes one box. To change all nine you edit one method, not nine lines.</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>In <code>make_box</code>, change <code>width</code> and <code>height</code>. Does the anchoring still work?</li>
+<li>What is the difference between <code>sticky="w"</code> and <code>sticky="ew"</code>? Check with the third demo.</li>
+<li>In <code>04_frames_layout.py</code>, make the side panel's labels right-aligned.</li>
+<li>Use <code>place</code> and <code>anchor="ne"</code> to pin a "Guesses left" counter to the top-right corner of a frame.</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s6">
+<h2>6. Events, event handlers and binding</h2>
+<p>A GUI program is event-driven: it does nothing until the user acts. <code>widget.bind("&lt;Event&gt;", handler)</code> tells tkinter which function to call when that event happens. Example: <code>06_events_and_binding.py</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Event string</th><th>Fires when</th><th><code>event</code> attributes you'll use</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;Button-1&gt;</code></td><td>Left click</td><td><code>event.x</code>, <code>event.y</code>, <code>event.widget</code></td></tr>
+<tr><td><code>&lt;Button-3&gt;</code> (<code>&lt;Button-2&gt;</code> on macOS)</td><td>Right click</td><td>as above</td></tr>
+<tr><td><code>&lt;B1-Motion&gt;</code></td><td>Drag with left button held</td><td><code>event.x</code>, <code>event.y</code></td></tr>
+<tr><td><code>&lt;Enter&gt;</code> / <code>&lt;Leave&gt;</code></td><td>Mouse moves onto / off a widget</td><td><code>event.widget</code></td></tr>
+<tr><td><code>&lt;Key&gt;</code></td><td>Any key</td><td><code>event.char</code>, <code>event.keysym</code></td></tr>
+<tr><td><code>&lt;Return&gt;</code>, <code>&lt;Escape&gt;</code></td><td>That key</td><td>none needed</td></tr>
+</tbody></table></div>
+<p>A handler always receives one argument, the event object. Button <code>command=</code> callbacks are different: they receive nothing.</p>
+<pre><code># Pass extra data with a lambda. p=peg freezes the current peg;
+# without it, every lambda would use the LAST peg from the loop.
+peg.bind("&lt;Button-1&gt;", lambda e, p=peg: self.next_colour(p))</code></pre>
+<p class="oop"><strong>OOP focus: handlers are methods.</strong> Because <code>next_colour</code> is a method, it can reach <code>self.pegs</code> and <code>self.log</code>. A plain function could only do that through global variables.</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>Click, right-click, hover and type keys 1 to 6. Watch the message bar.</li>
+<li>Delete <code>p=peg</code> from the lambda (use <code>self.next_colour(peg)</code>). Click the first peg and explain what goes wrong.</li>
+<li>Bind <code>&lt;BackSpace&gt;</code> to clear the last coloured peg.</li>
+<li>Bind <code>&lt;Double-Button-1&gt;</code> on the canvas to draw a new peg where you double-click.</li>
+<li><strong>Stretch:</strong> drag-and-drop. Make a palette of six colours, and colour a peg when a colour is dragged onto it (hint: <code>self.winfo_containing(event.x_root, event.y_root)</code>).</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s7">
+<h2>7. Buttons</h2>
+<p><code>tk.Button(command=self.method)</code> calls the method with no arguments when clicked. Write <code>command=self.check</code>, not <code>command=self.check()</code>: the brackets would call it once, straight away. Example: <code>07_buttons.py</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Widget</th><th>Linked variable</th><th>Mastermind use</th></tr></thead>
+<tbody>
+<tr><td><code>Button</code></td><td>none</td><td>Check guess, Clear, New game</td></tr>
+<tr><td><code>Checkbutton</code></td><td><code>BooleanVar</code></td><td>"Allow duplicate colours" on or off</td></tr>
+<tr><td><code>Radiobutton</code></td><td>one shared <code>StringVar</code> or <code>IntVar</code></td><td>Easy, Medium or Hard</td></tr>
+<tr><td>any of them, with <code>state="disabled"</code></td><td>none</td><td>Grey out Check until all 4 pegs are filled</td></tr>
+</tbody></table></div>
+<p class="note"><strong>macOS note:</strong> on a Mac, <code>tk.Button</code> ignores <code>bg=</code>, so a coloured button shows grey. The example works around this by giving each peg a solid-colour image (<code>image=</code>), which every system displays. Labels, canvases and Radiobuttons with <code>indicatoron=False</code> do show <code>bg</code> on Mac.</p>
+<p class="oop"><strong>OOP focus: a widget subclass with its own state.</strong> <code>PegButton(tk.Button)</code> stores <code>self.index</code> and has its own <code>cycle</code>, <code>reset</code> and <code>show</code> methods. The app never changes a peg's colour directly; it calls the peg's methods. That is encapsulation. <code>_swatches</code> is a class attribute, shared by every peg, while <code>index</code> is an instance attribute, one per peg.</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>Change <code>command=self.check</code> to <code>command=self.check()</code>. What happens, and why?</li>
+<li>Make right-clicking a <code>PegButton</code> cycle backwards (hint: bind <code>&lt;Button-2&gt;</code>/<code>&lt;Button-3&gt;</code> inside the class).</li>
+<li>Make the Radiobuttons change the number of pegs: Easy 3, Medium 4, Hard 5.</li>
+<li>Explain the difference between a class attribute and an instance attribute, using <code>PegButton</code> as the example.</li>
+<li><strong>Stretch:</strong> give <code>PegButton</code> a <code>locked</code> attribute so that pegs in submitted guesses can't be changed.</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s8">
+<h2>8. Text</h2>
+<p>Three widgets handle text: <code>Label</code> displays it, <code>Entry</code> takes one line, and <code>Text</code> holds many lines. Example: <code>08_text.py</code>, a type-your-guess version of Mastermind (try <code>R G B Y</code>, then <code>RGBX</code>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Task</th><th>Code</th></tr></thead>
+<tbody>
+<tr><td>Read an Entry</td><td><code>self.entry.get()</code></td></tr>
+<tr><td>Clear an Entry</td><td><code>self.entry.delete(0, "end")</code></td></tr>
+<tr><td>Read all of a Text</td><td><code>self.history.get("1.0", "end")</code> (line 1, character 0, to the end)</td></tr>
+<tr><td>Add to a Text</td><td><code>self.history.insert("end", "RGBY\n")</code></td></tr>
+<tr><td>Colour part of a Text</td><td><code>tag_config("R", foreground="red")</code>, then <code>insert("end", "R", "R")</code></td></tr>
+<tr><td>Make a Text read-only</td><td><code>config(state="disabled")</code>; set <code>"normal"</code> again before inserting</td></tr>
+<tr><td>Label that updates itself</td><td><code>self.status = tk.StringVar()</code>, <code>Label(textvariable=self.status)</code>, then <code>self.status.set("...")</code></td></tr>
+<tr><td>Change the font</td><td><code>font=("Courier", 16, "bold")</code></td></tr>
+</tbody></table></div>
+<p class="oop"><strong>OOP focus: keep logic apart from the GUI.</strong> <code>parse_guess</code> is a <code>@staticmethod</code> that turns text into a list or raises <code>ValueError</code>. It never touches a widget, so you can test it in the shell. <code>submit</code> is the GUI method: it calls <code>parse_guess</code> inside <code>try/except</code> and shows the result.</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>In a Python shell, import the file and call <code>TextDemo.parse_guess("r g b y")</code>. Then try three invalid inputs.</li>
+<li>Add a check that rejects duplicate letters, with its own error message.</li>
+<li>Number each line in the history (<code>1: R G B Y</code>).</li>
+<li>Add a <code>Label</code> that counts guesses, using an <code>IntVar</code>.</li>
+<li><strong>Stretch:</strong> write <code>score(secret, guess)</code> that returns <code>(black, white)</code>, and show the score after each guess. Test it on <code>secret=RRGB</code>, <code>guess=RGRR</code> first (answer: 1 black, 2 white).</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s9">
+<h2>9. Colour</h2>
+<p>A tkinter colour is either a name (<code>"red"</code>, <code>"steel blue"</code>) or a hex code <code>"#RRGGBB"</code>. Each pair of hex digits is one channel from <code>00</code> to <code>FF</code> (0 to 255). Example: <code>09_colour.py</code> (click a swatch, hover over one, switch themes).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Colours</th></tr></thead>
+<tbody>
+<tr><td><code>bg</code> / <code>fg</code></td><td>Background / text</td></tr>
+<tr><td><code>activebackground</code></td><td>A button while it is pressed</td></tr>
+<tr><td><code>highlightbackground</code></td><td>The focus border (also works on Mac buttons)</td></tr>
+<tr><td><code>selectcolor</code></td><td>A selected Checkbutton or Radiobutton</td></tr>
+<tr><td>Canvas <code>fill=</code> / <code>outline=</code></td><td>Inside / edge of a shape</td></tr>
+</tbody></table></div>
+<pre><code>f"#{r:02x}{g:02x}{b:02x}"      # (229, 57, 53) -&gt; "#e53935"
+r, g, b = (v // 257 for v in widget.winfo_rgb("orange"))  # any colour -&gt; 0-255
+rgb, hex_code = colorchooser.askcolor()   # hex_code is None if cancelled</code></pre>
+<p class="oop"><strong>OOP focus: one object owns the colour scheme.</strong> <code>Palette</code> holds the peg colours and the board themes. Widgets ask it for colours and never hard-code their own. To change the theme, change <code>palette.theme_name</code> and redraw. <code>THEMES</code> is a class attribute (the same for every palette); <code>pegs</code> is an instance attribute (each palette can be edited separately).</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>Convert by hand, then check in Python: <code>#ff8000</code> to RGB, and (0, 128, 255) to hex.</li>
+<li>Add a fourth theme called "High contrast".</li>
+<li>Write a <code>darker</code> method to match <code>lighter</code>, and use it for a pressed effect on <code>&lt;ButtonPress-1&gt;</code>.</li>
+<li>About 1 in 12 boys is colour-blind. Suggest two ways a Mastermind GUI could still be played without relying on colour alone (hint: the letters in section 8).</li>
+<li><strong>Stretch:</strong> save the palette to a JSON file when it changes, and load it at start-up.</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s10">
+<h2>10. Images</h2>
+<p><code>tk.PhotoImage</code> displays PNG and GIF images on Labels, Buttons and Canvases. The example draws its peg images pixel by pixel, so it needs no image files. Example: <code>10_images.py</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Task</th><th>Code</th></tr></thead>
+<tbody>
+<tr><td>Load from a file</td><td><code>tk.PhotoImage(file="peg.png")</code></td></tr>
+<tr><td>Make a blank image</td><td><code>tk.PhotoImage(width=32, height=32)</code> (transparent)</td></tr>
+<tr><td>Colour pixels</td><td><code>img.put("#e53935", to=(x1, y1, x2, y2))</code></td></tr>
+<tr><td>Scale up / down by whole numbers</td><td><code>img.zoom(3)</code> / <code>img.subsample(2)</code> (each makes a new image)</td></tr>
+<tr><td>Show on a widget</td><td><code>tk.Label(image=img)</code>; with text, add <code>compound="top"</code></td></tr>
+<tr><td>Show on a canvas</td><td><code>canvas.create_image(x, y, image=img)</code></td></tr>
+<tr><td>Save</td><td><code>img.write("peg.png", format="png")</code></td></tr>
+<tr><td>JPEG, or smooth resizing</td><td>Install Pillow: <code>from PIL import Image, ImageTk</code></td></tr>
+</tbody></table></div>
+<p class="note"><strong>The classic bug:</strong> an image made inside a method and kept only in a local variable is deleted by Python when the method ends. The widget then shows a blank space. Always store images somewhere that lasts, such as <code>self.big</code> or a cache dictionary.</p>
+<p class="oop"><strong>OOP focus: a factory with a cache.</strong> You ask <code>PegImages.get(colour)</code> for an image. It draws the peg the first time, saves it in <code>self._cache</code>, and returns the saved copy every time after that. The leading underscore in <code>_cache</code> and <code>_draw_peg</code> means "private: use <code>get</code> instead".</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>Change <code>self.big = big.zoom(3)</code> to a local variable <code>big3 = big.zoom(3)</code> and use <code>big3</code> in the loop. What happens? Change it back.</li>
+<li>Add a <code>size</code> choice so that <code>PegImages(size=48)</code> makes bigger pegs.</li>
+<li>Add a <code>_draw_key_peg</code> method for small black and white feedback pegs.</li>
+<li>Make your own 32&times;32 PNG in any paint program, and load it with <code>PhotoImage(file=...)</code>.</li>
+<li><strong>Stretch:</strong> draw a dark outline round each peg (hint: pixels where the distance is between <code>r - 1.5</code> and <code>r</code>).</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s11">
+<h2>11. Animation</h2>
+<p>Never animate with <code>time.sleep()</code> or a <code>while</code> loop: <code>mainloop</code> can't run, so the window freezes. Instead, do one frame of work, then book the next frame with <code>self.after(ms, self.tick)</code>. Example: <code>11_animation.py</code> (click the canvas to drop pegs).</p>
+<pre><code>def tick(self):
+    for sprite in self.sprites:
+        sprite.update()                    # move everything one step
+    self.sprites = [s for s in self.sprites if s.alive]
+    self.after(1000 // FPS, self.tick)     # book the next frame (about 16 ms)</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Canvas call</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><code>id = canvas.create_oval(x1, y1, x2, y2, fill=...)</code></td><td>Draws a shape and returns its id number</td></tr>
+<tr><td><code>canvas.move(id, dx, dy)</code></td><td>Moves it by an amount</td></tr>
+<tr><td><code>canvas.coords(id)</code></td><td>Gets (or sets) its position</td></tr>
+<tr><td><code>canvas.itemconfig(id, fill=...)</code></td><td>Changes its look</td></tr>
+<tr><td><code>canvas.delete(id)</code></td><td>Removes it</td></tr>
+</tbody></table></div>
+<p class="oop"><strong>OOP focus: inheritance and polymorphism.</strong> <code>Sprite</code> is a base class whose <code>update()</code> raises <code>NotImplementedError</code>, so every subclass must write its own. <code>FallingPeg</code> and <code>Pulse</code> move in completely different ways. <code>tick</code> doesn't care which is which: it calls <code>update()</code> on every sprite in the list. That is polymorphism, one method call with many behaviours.</p>
+<p class="tasks-title">Tasks</p>
+<ol class="tasks">
+<li>Change <code>FPS</code> to 10, then 120. What changes, and why?</li>
+<li>Change gravity (<code>0.5</code>) and bounce (<code>-0.7</code>). Which values look most realistic?</li>
+<li>Replace the loop with <code>while True: ... time.sleep(0.016)</code> and explain what happens. Change it back.</li>
+<li>Write a <code>SlidingPeg(Sprite)</code> that slides from the palette to a hole and stops. Mastermind could use it to place pegs.</li>
+<li><strong>Stretch:</strong> add a <code>Flash</code> sprite that blinks the winning row 3 times when the code is cracked.</li>
+</ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="s12">
+<h2>12. Bringing it together: Mastermind GUI challenge</h2>
+<p><code>12_mastermind_gui.py</code> is a complete, playable Mastermind built from sections 1 to 11. Play a few games, then study how its four classes split up the work.</p>
+<pre><code> MODEL (rules, no tkinter)        VIEW (draws things)              CONTROLLER (the window)
++--------------------------+     +---------------------------+    +----------------------------+
+| Game                     |     | BoardCanvas(tk.Canvas)    |    | MastermindApp(tk.Tk)       |
+|  secret, guesses, current|&lt;----|  game                     |&lt;---|  game, board, palette      |
+|  add_peg(), remove_peg() |     |  draw(), click()          |    |  new_game(), check()       |
+|  score()  [static]       |     +---------------------------+    |  place_next(), place_at()  |
+|  submit()                |     | Palette(tk.Frame)         |&lt;---|  undo(), refresh()         |
+|  won / lost / over       |     |  selected (IntVar)        |    |  finish()                  |
++--------------------------+     +---------------------------+    +----------------------------+
+          ^                                                                     |
+          +--------------------- the app calls Game methods --------------------+</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Section</th><th>Where it appears in the game</th></tr></thead>
+<tbody>
+<tr><td>1. Windows and widgets</td><td><code>MastermindApp(tk.Tk)</code>, <code>title</code>, <code>resizable</code></td></tr>
+<tr><td>2. Dialogues</td><td><code>messagebox.askyesno("Game over", ... "Play again?")</code></td></tr>
+<tr><td>3. Geometry managers</td><td><code>grid</code> for board and side panel; <code>pack</code> inside the side panel</td></tr>
+<tr><td>4. Frames</td><td><code>self.side</code> frame; <code>Palette</code> is a <code>Frame</code> subclass</td></tr>
+<tr><td>5. Anchors</td><td><code>pack(anchor="w")</code> for the status text and checkbox</td></tr>
+<tr><td>6. Events and binding</td><td><code>&lt;Return&gt;</code>, <code>&lt;BackSpace&gt;</code>, keys <code>1</code> to <code>6</code>, canvas clicks via the <code>"current"</code> tag</td></tr>
+<tr><td>7. Buttons</td><td>Check is disabled until the row is full; Radiobutton palette; Checkbutton for duplicates</td></tr>
+<tr><td>8. Text</td><td><code>StringVar</code> status message; fonts</td></tr>
+<tr><td>9. Colour</td><td>Hex <code>COLOURS</code> list; active row outlined in yellow</td></tr>
+<tr><td>11. Animation</td><td>Not used yet: that's challenge 4</td></tr>
+</tbody></table></div>
+<p class="oop"><strong>OOP focus: separation of concerns.</strong> <code>Game</code> contains no tkinter at all. It could be tested on its own, or reused unchanged in a Pygame or text version. The GUI classes only display the game and pass clicks to it. Test <code>Game.score</code> in the shell before you trust it: <code>Game.score([0, 0, 1, 2], [0, 1, 0, 0])</code> should return <code>(1, 2)</code>.</p>
+<p class="tasks-title">Challenges <span style="font-weight:400">(pick at least three; the last two are the hardest)</span></p>
+<ul class="challenges">
+<li>1. Add a timer label that counts seconds with <code>after(1000, ...)</code> and stops when the game ends.</li>
+<li>2. Add a settings <code>Toplevel</code> dialogue (section 2) for code length (3 to 6) and number of guesses. Pass them to <code>Game(...)</code>.</li>
+<li>3. Save wins to a <code>leaderboard.csv</code> with the player's name (<code>askstring</code>) and number of guesses, then show the top 5 in a <code>Text</code> widget.</li>
+<li>4. Animate each peg sliding into its hole (section 11), and flash the row when the code is cracked.</li>
+<li>5. Replace the plain circles with <code>PhotoImage</code> pegs from section 10.</li>
+<li>6. Add a "Hint" button that reveals one correct peg, costing two guesses.</li>
+<li>7. Reverse the roles: the player sets the code and the computer guesses it. Research Knuth's five-guess algorithm.</li>
+</ul>
+<p><strong>For your project write-up,</strong> draw a UML class diagram of your final program. Label each relationship as inheritance ("is a") or composition ("has a"), and explain why the rules are kept in their own class.</p>
+</section>
+
+</main>
+
+<footer>Code: <a href="https://github.com/iboy/cs/tree/main/code/projects/1%20Mastermind/tkinter_examples">github.com/iboy/cs &middot; tkinter_examples</a></footer>
+
+</div>
+</body>
+</html>
